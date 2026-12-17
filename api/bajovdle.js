@@ -49,6 +49,28 @@ const SPECIALS = new Set((
   'arkhd galdy woolo ezgut junxi nanix zmold '
 ).trim().split(' '));
 
+// First names hidden in the roll. Add your own (3-5 letters, lowercase).
+const NAME_EP = { 3: 40, 4: 300, 5: 3000 };
+const NAMES = new Set((
+  'aaron abdul abe adam aiden alan alex ali alice amber amy ana andy angel ann ' +
+  'anna april ariel asher aubry ava bella ben beth blake bob brad brian bruce ' +
+  'bryan cal carl carlo carol chad chase chloe chris clara cody cole craig ' +
+  'daisy dan dana danny dave david dean deb diana diego don donna drew dylan ' +
+  'edgar elena eli elias ellie emily emma eric erin ethan eva evan eve finn ' +
+  'frank gab gary gina grace greg gus hazel heidi henry ian ira irene isaac ' +
+  'jack jacob jade jake james jamie jan jane jared jason jax jay jean jeff jen ' +
+  'jenny jess jesse jill jim jimmy joan joe joel john jon jorge josh juan jude ' +
+  'judy julia julie kai kara karen kat kate katie keith kelly ken kevin kim ' +
+  'kurt kyle kylie lara laura lee leila lena leo leon levi lex liam lily linda ' +
+  'lisa liz logan lola lou louis lucas lucy luis luke lux maria mark mason matt ' +
+  'max maya meg megan mel mia mike mila molly nan nancy naomi ned neil nia nick ' +
+  'nina noah nolan nora omar oscar owen paige pam pat paul pete peter quinn ' +
+  'ralph ray rex rhea rick riley rita rob robin roger ron rose ross roy ruby ' +
+  'ryan sally sam sara sarah scott sean seth shane sofia sonia steve sue susan ' +
+  'tad tanya tara ted terry tess tia tim tina toby tom tommy tracy troy tyler ' +
+  'val vic wanda wendy wes wyatt zac zach zara zoe '
+).trim().split(' '));
+
 // Most used to least used: E is worth 1 EP, Z is worth 26.
 const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
 
@@ -113,6 +135,14 @@ function score(s) {
     }
   }
   for (const w of found) add(`Word ${up(w)}`, WORD_EP[w.length]);
+
+  // Names hidden inside
+  for (let len = 3; len <= 5; len++) {
+    for (let i = 0; i + len <= 5; i++) {
+      const n = s.slice(i, i + len);
+      if (NAMES.has(n)) add(`Name ${up(n)}`, NAME_EP[len]);
+    }
+  }
 
   // Cool combos
   if (s === [...s].reverse().join('')) add('Palindrome', 800);
