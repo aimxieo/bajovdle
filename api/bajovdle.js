@@ -24,14 +24,30 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
-  [2100, 'MYTHIC'],   // 0.09%
-  [600, 'ANOMALY'],   // 0.65%
-  [235, 'EPIC'],      // 2.75%
-  [131, 'RARE'],      // 5.5%
-  [101, 'UNCOMMON'],  // 15%
-  [83, 'COMMON'],     // 25%
+  [2099, 'MYTHIC'],   // 0.09%
+  [599, 'ANOMALY'],   // 0.65%
+  [234, 'EPIC'],      // 2.75%
+  [130, 'RARE'],      // 5.5%
+  [100, 'UNCOMMON'],  // 15%
+  [82, 'COMMON'],     // 25%
   [0, 'TRASH'],       // 51%
 ];
+
+// Special rolls worth SPECIAL_EP each (less than BAJOV)
+const SPECIAL_EP = 50000;
+const SPECIALS = new Set((
+  'drzeg rakax nayuk najom pajok djmic cubio imgdr bbmag piler stout temsy ' +
+  'noday gyaua gabub trolo drfaw brdew huzot odari venaw pazlo lison aeboy ' +
+  'mahah mydoy scora hisdj bubla mooba bripp sneks hickz unfig ozumu uniqa ' +
+  'gonee maldi pexis dogio corak hevor jongp fazap tinpm vagic koday talto ' +
+  'gyrio yopey djguw falbu jdpug drdys mcfad srtoe rijam jetqc flazz jovaj ' +
+  'karol guzzy stbae amire arpig nanny fijok pojop expln fueld riece wokeg ' +
+  'ciity egdor vudmo cumms shuat wldog camor dihiq makax aioid bretz joogz ' +
+  'afeef goyit mawae mrvom kysup snigo zxcod sococ tfaps tjimy toebk skwod ' +
+  'kemeb otein fverb gdboh xqfah ahhpc wjeep arvin hamun faqhq tvpvz yemaj ' +
+  'fipax texon pewww reida piggd bongf lizod dinik fazad rabry bopka caygd ' +
+  'arkhd galdy woolo ezgut junxi nanix zmold '
+).trim().split(' '));
 
 // Most used to least used: E is worth 1 EP, Z is worth 26.
 const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
@@ -109,9 +125,10 @@ function score(s) {
   if (/^[^aeiou]{5}$/.test(s)) add('Only Consonants', 10); // Y counts as a consonant
   if (unique === 2 && s[0] === s[2] && s[2] === s[4] && s[1] === s[3]) add('Zigzag', 2000);
   if (s === 'bajov') add('THE BAJOV', 100000);
-  else if (s.includes('baj') || s.includes('jov')) add('Bajov Blessing', 300);
+  else if (SPECIALS.has(s)) add(`Special ${up(s)}`, SPECIAL_EP);
+  if (s !== 'bajov' && (s.includes('baj') || s.includes('jov'))) add('Bajov Blessing', 300);
 
-  const ep = hits.reduce((t, h) => t + h[1], 1); // 1 EP just for rolling
+  const ep = hits.reduce((t, h) => t + h[1], 0);
   const rarity = RARITIES.find((r) => ep >= r[0])[1];
   hits.sort((a, b) => b[1] - a[1]);
   return { ep, rarity, hits };
