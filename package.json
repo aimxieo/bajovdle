@@ -1,0 +1,7 @@
+{
+  "name": "bajovdle",
+  "private": true,
+  "dependencies": {
+    "wordlist-english": "^1.2.1"
+  }
+}
