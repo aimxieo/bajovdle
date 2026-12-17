@@ -24,12 +24,12 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
-  [2099, 'MYTHIC'],   // 0.09%
-  [599, 'ANOMALY'],   // 0.65%
-  [234, 'EPIC'],      // 2.75%
-  [130, 'RARE'],      // 5.5%
-  [100, 'UNCOMMON'],  // 15%
-  [82, 'COMMON'],     // 25%
+  [2195, 'MYTHIC'],   // 0.09%
+  [608, 'ANOMALY'],   // 0.65%
+  [242, 'EPIC'],      // 2.75%
+  [135, 'RARE'],      // 5.5%
+  [101, 'UNCOMMON'],  // 15%
+  [83, 'COMMON'],     // 25%
   [0, 'TRASH'],       // 51%
 ];
 
@@ -70,6 +70,18 @@ const NAMES = new Set((
   'tad tanya tara ted terry tess tia tim tina toby tom tommy tracy troy tyler ' +
   'val vic wanda wendy wes wyatt zac zach zara zoe '
 ).trim().split(' '));
+
+// Themed bonuses, found anywhere in the roll. Lowercase, 2-5 letters.
+const THEME_EP = { 2: 30, 3: 200, 4: 1500, 5: 10000 };
+const THEMES = Object.entries({
+  'GD Level': 'grief helio tidal tsii slh uskc skc sc orbit cata yata limbo acu',
+  'GD Player': 'zoink trick popof wpop dogie whiz arc drngo drong dongo turnp tunip ' +
+    'trnip term dzend space zlevi evw colon samme robtp rbtop robto npsta npest krmal',
+  'GD Term': 'cbf gd gmd level cube ball ship ufo wave swing spide spder spidr demon',
+  Meme: 'aqua towa kirk diddy jesus sus baka idiot bitch moron gg ez lmao lol tung ' +
+    'sahur fuck frick boob penis dick butt bum tiddy titty booty chud phonk nword ' +
+    'fslur cock taper larp',
+}).map(([label, list]) => [label, list.split(' ')]);
 
 // Most used to least used: E is worth 1 EP, Z is worth 26.
 const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
@@ -141,6 +153,13 @@ function score(s) {
     for (let i = 0; i + len <= 5; i++) {
       const n = s.slice(i, i + len);
       if (NAMES.has(n)) add(`Name ${up(n)}`, NAME_EP[len]);
+    }
+  }
+
+  // Geometry Dash and meme bonuses
+  for (const [label, list] of THEMES) {
+    for (const t of list) {
+      if (s.includes(t)) add(`${label} ${up(t)}`, THEME_EP[t.length]);
     }
   }
 
