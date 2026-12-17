@@ -33,12 +33,6 @@ const RARITIES = [
   [0, 'TRASH'],       // 51%
 ];
 
-// // Rolls containing slurs and the like get rerolled so the bot never posts them.
-// // Stored in ROT13 to keep the source clean.
-// const BLOCKED = 'snt avt xxx phag encr anmv pbba fcvp xvxr gneq phz'
-//   .replace(/[a-z]/g, (c) => A[(A.indexOf(c) + 13) % 26])
-//   .split(' ');
-
 // Most used to least used: E is worth 1 EP, Z is worth 26.
 const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
 
@@ -124,11 +118,8 @@ function score(s) {
 }
 
 module.exports = (req, res) => {
-  let s;
-  do {
-    s = '';
-    for (let i = 0; i < 5; i++) s += A[randomInt(26)];
-  } while (BLOCKED.some((w) => s.includes(w)));
+  let s = '';
+  for (let i = 0; i < 5; i++) s += A[randomInt(26)];
   const { ep, rarity, hits } = score(s);
   const why = hits.length ? hits.map(([n, e]) => `${n} (+${e})`).join(', ') : 'nothing special';
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
