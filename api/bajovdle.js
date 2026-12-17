@@ -24,20 +24,23 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
-  [2000, 'MYTHIC'],   // 0.09%
-  [600, 'ANOMALY'],   // 0.6%
-  [180, 'EPIC'],      // 2.6%
-  [61, 'RARE'],       // 5%
-  [31, 'UNCOMMON'],   // 17%
-  [11, 'COMMON'],     // 24%
+  [2100, 'MYTHIC'],   // 0.09%
+  [600, 'ANOMALY'],   // 0.65%
+  [235, 'EPIC'],      // 2.75%
+  [131, 'RARE'],      // 5.5%
+  [101, 'UNCOMMON'],  // 15%
+  [83, 'COMMON'],     // 25%
   [0, 'TRASH'],       // 51%
 ];
 
-// Rolls containing slurs and the like get rerolled so the bot never posts them.
-// Stored in ROT13 to keep the source clean.
-const BLOCKED = 'snt avt xxx phag encr anmv pbba fcvp xvxr gneq phz'
-  .replace(/[a-z]/g, (c) => A[(A.indexOf(c) + 13) % 26])
-  .split(' ');
+// // Rolls containing slurs and the like get rerolled so the bot never posts them.
+// // Stored in ROT13 to keep the source clean.
+// const BLOCKED = 'snt avt xxx phag encr anmv pbba fcvp xvxr gneq phz'
+//   .replace(/[a-z]/g, (c) => A[(A.indexOf(c) + 13) % 26])
+//   .split(' ');
+
+// Most used to least used: E is worth 1 EP, Z is worth 26.
+const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
 
 // Longest run where each letter follows the previous one in `order` (either direction)
 function longestPath(s, orders) {
@@ -88,6 +91,9 @@ function score(s) {
   if (echo) add(`Echo ${up(echo)}`, 500);
   if (mirror) add(`Mirror ${up(mirror)}`, 150);
 
+  // Rarer letters are worth more
+  add('Letters', [...s].reduce((t, c) => t + BY_USE.indexOf(c) + 1, 0));
+
   // Real words hidden inside
   const found = new Set();
   for (let len = 2; len <= 5; len++) {
@@ -105,7 +111,8 @@ function score(s) {
   const keys = longestPath(s, ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']);
   if (KEYBOARD_EP[keys]) add(`Keyboard Slide x${keys}`, KEYBOARD_EP[keys]);
   if (s === [...s].sort().join('')) add('Alphabetical', 100);
-  if (/^[aeiou]{5}$/.test(s)) add('All Vowels', 1500);
+  if (/^[aeiou]{5}$/.test(s)) add('Only Vowels', 1500);
+  if (/^[^aeiou]{5}$/.test(s)) add('Only Consonants', 10); // Y counts as a consonant
   if (unique === 2 && s[0] === s[2] && s[2] === s[4] && s[1] === s[3]) add('Zigzag', 2000);
   if (s === 'bajov') add('THE BAJOV', 100000);
   else if (s.includes('baj') || s.includes('jov')) add('Bajov Blessing', 300);
