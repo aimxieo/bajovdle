@@ -1,4 +1,4 @@
-// GET /api/bajovdle -> "[Q X Z A A] 31 EP | COMMON | Pair (+10), Double A (+20)"
+// GET /api/bajovdle -> "[QXZAA] 31 EP | COMMON | Pair (+10), Double A (+20)"
 const { randomInt } = require('crypto');
 const list = require('wordlist-english');
 
@@ -126,7 +126,7 @@ module.exports = (req, res) => {
   const why = hits.length ? hits.map(([n, e]) => `${n} (+${e})`).join(', ') : 'nothing special';
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.status(200).send(`[${[...s.toUpperCase()].join(' ')}] ${ep} EP | ${rarity} | ${why}`.slice(0, 400));
+  res.status(200).send(`[${s.toUpperCase()}] ${ep} EP | ${rarity} | ${why}`.slice(0, 400));
 };
 module.exports.score = score;
 module.exports.RARITIES = RARITIES;
