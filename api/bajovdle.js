@@ -21,15 +21,16 @@ const UNIQUE_EP = { 3: 40, 2: 400, 1: 5000 };
 const ROW_EP = { 2: ['Double', 20], 3: ['Triple', 250], 4: ['Quad', 2500], 5: ['PENTA', 25000] };
 const STRAIGHT_EP = { 3: 150, 4: 2500, 5: 30000 };
 const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
+const TITLE_EP = { dr: 400, mr: 400, ms: 400, dj: 400, mrs: 1200 }; // roll must START with these
 const PARITY_EP = 75; // only even-numbered (B D F H J...) or only odd-numbered (A C E G I...) letters
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
   [50000, 'LEGENDARY'], // BAJOV + the special rolls, about 1 in 90,000
   [2213, 'MYTHIC'],     // 0.09%
-  [623, 'ANOMALY'],     // 0.66%
-  [259, 'EPIC'],        // 2.7%
-  [166, 'RARE'],        // 5.4%
+  [641, 'ANOMALY'],     // 0.66%
+  [287, 'EPIC'],        // 2.7%
+  [170, 'RARE'],        // 5.4%
   [96, 'UNCOMMON'],     // 25.3%
   [39, 'COMMON'],       // 65%
   [22, 'TRASH'],        // 0.89%
@@ -165,6 +166,10 @@ function score(s) {
       if (s.includes(t)) add(`${label} ${up(t)}`, THEME_EP[t.length]);
     }
   }
+
+  // Titles at the start: DR, MR, MS, DJ (and MRS, which replaces MR)
+  const title = s.startsWith('mrs') ? 'mrs' : s.slice(0, 2);
+  if (TITLE_EP[title]) add(`Title ${up(title)}`, TITLE_EP[title]);
 
   // Cool combos
   if (s === [...s].reverse().join('')) add('Symmetrical', 800);
