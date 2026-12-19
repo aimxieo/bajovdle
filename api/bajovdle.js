@@ -26,11 +26,11 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 const RARITIES = [
   [2195, 'MYTHIC'],   // 0.09%
   [608, 'ANOMALY'],   // 0.65%
-  [242, 'EPIC'],      // 2.75%
+  [242, 'EPIC'],      // 2.7%
   [135, 'RARE'],      // 5.5%
-  [101, 'UNCOMMON'],  // 15%
-  [83, 'COMMON'],     // 25%
-  [0, 'TRASH'],       // 51%
+  [93, 'UNCOMMON'],   // 25.5%
+  [39, 'COMMON'],     // 64.6%
+  [0, 'TRASH'],       // 0.94%
 ];
 
 // Special rolls worth SPECIAL_EP each (less than BAJOV)
@@ -80,7 +80,7 @@ const THEMES = Object.entries({
   'GD Term': 'cbf gd gmd level cube ball ship ufo wave swing spide spder spidr demon',
   Special: 'aqua towa kirk diddy jesus sus baka idiot bitch moron gg ez lmao lol tung ' +
     'sahur fuck frick boob penis dick butt bum tiddy titty booty chud phonk nword ' +
-    'fslur cock taper larp cum',
+    'fslur cock taper larp cum gpt pdf',
 }).map(([label, list]) => [label, list.split(' ')]);
 
 // Most used to least used: E is worth 1 EP, Z is worth 26.
