@@ -21,23 +21,24 @@ const UNIQUE_EP = { 3: 40, 2: 400, 1: 5000 };
 const ROW_EP = { 2: ['Double', 20], 3: ['Triple', 250], 4: ['Quad', 2500], 5: ['PENTA', 25000] };
 const STRAIGHT_EP = { 3: 150, 4: 2500, 5: 30000 };
 const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
+const PARITY_EP = 75; // only even-numbered (B D F H J...) or only odd-numbered (A C E G I...) letters
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
   [50000, 'LEGENDARY'], // BAJOV + the special rolls, about 1 in 90,000
-  [2195, 'MYTHIC'],   // 0.09%
-  [608, 'ANOMALY'],   // 0.65%
-  [242, 'EPIC'],      // 2.7%
-  [135, 'RARE'],      // 5.5%
-  [93, 'UNCOMMON'],   // 25.5%
-  [39, 'COMMON'],     // 64.6%
-  [22, 'TRASH'],      // 0.93%
-  [0, 'HORSES HIT'],  // 0.008%
+  [2213, 'MYTHIC'],     // 0.09%
+  [623, 'ANOMALY'],     // 0.66%
+  [259, 'EPIC'],        // 2.7%
+  [166, 'RARE'],        // 5.4%
+  [96, 'UNCOMMON'],     // 25.3%
+  [39, 'COMMON'],       // 65%
+  [22, 'TRASH'],        // 0.89%
+  [0, 'HORSES HIT'],    // 0.008%
 ];
 
 // Special rolls worth SPECIAL_EP each (less than BAJOV)
 const SPECIAL_EP = 50000;
-const SPECIALS = new Set((
+const ALIAS = new Set((
   'drzeg rakax nayuk najom pajok djmic cubio imgdr bbmag piler stout temsy ' +
   'noday gyaua gabub trolo drfaw brdew huzot odari venaw pazlo lison aeboy ' +
   'mahah mydoy scora hisdj bubla mooba bripp sneks hickz unfig ozumu uniqa ' +
@@ -166,7 +167,9 @@ function score(s) {
   }
 
   // Cool combos
-  if (s === [...s].reverse().join('')) add('Palindrome', 800);
+  if (s === [...s].reverse().join('')) add('Symmetrical', 800);
+  const parity = new Set([...s].map((c) => A.indexOf(c) % 2)); // A=0 is the 1st letter, so odd-numbered
+  if (parity.size === 1) add(parity.has(0) ? 'Only Odd Letters' : 'Only Even Letters', PARITY_EP);
   const straight = longestPath(s, [A]);
   if (STRAIGHT_EP[straight]) add(`${straight}-Straight`, STRAIGHT_EP[straight]);
   const keys = longestPath(s, ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']);
@@ -176,7 +179,7 @@ function score(s) {
   if (/^[^aeiou]{5}$/.test(s)) add('Only Consonants', 10); // Y counts as a consonant
   if (unique === 2 && s[0] === s[2] && s[2] === s[4] && s[1] === s[3]) add('Zigzag', 2000);
   if (s === 'bajov') add('THE BAJOV', 100000);
-  else if (SPECIALS.has(s)) add(`Special ${up(s)}`, SPECIAL_EP);
+  else if (ALIAS.has(s)) add(`Special ${up(s)}`, SPECIAL_EP);
   if (s !== 'bajov' && (s.includes('baj') || s.includes('jov'))) add('Bajov Blessing', 300);
 
   const ep = hits.reduce((t, h) => t + h[1], 0);
@@ -189,7 +192,7 @@ module.exports = (req, res) => {
   let s = '';
   for (let i = 0; i < 5; i++) s += A[randomInt(26)];
   const { ep, rarity, hits } = score(s);
-  const why = hits.length ? hits.map(([n, e]) => `${n} (+${e})`).join(', ') : 'nothing special';
+  const why = hits.length ? hits.map(([n, e]) => `${n} (+${e})`).join(', ') : 'NOTHING';
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).send(`[${s.toUpperCase()}] ${ep} EP | ${rarity} | ${why}`.slice(0, 400));
