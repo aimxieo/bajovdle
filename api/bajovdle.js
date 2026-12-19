@@ -24,13 +24,15 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
+  [50000, 'LEGENDARY'], // BAJOV + the special rolls, about 1 in 90,000
   [2195, 'MYTHIC'],   // 0.09%
   [608, 'ANOMALY'],   // 0.65%
   [242, 'EPIC'],      // 2.7%
   [135, 'RARE'],      // 5.5%
   [93, 'UNCOMMON'],   // 25.5%
   [39, 'COMMON'],     // 64.6%
-  [0, 'TRASH'],       // 0.94%
+  [22, 'TRASH'],      // 0.93%
+  [0, 'HORSES HIT'],  // 0.008%
 ];
 
 // Special rolls worth SPECIAL_EP each (less than BAJOV)
