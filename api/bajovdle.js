@@ -84,9 +84,9 @@ const THEMES = Object.entries({
   'GD Player': 'zoink trick popof wpop dogie whiz arc drngo drong dongo turnp tunip ' +
     'trnip term dzend space zlevi evw colon samme robtp rbtop robto npsta npest krmal',
   'GD Term': 'cbf gd gmd level cube ball ship ufo wave swing spide spder spidr demon',
-  Special: 'aqua towa kirk diddy jesus sus baka idiot bitch moron gg ez lmao lol tung ' +
+  'Niche': 'aqua towa kirk diddy jesus sus baka idiot bitch moron gg ez lmao lol tung ' +
     'sahur fuck frick boob penis dick butt bum tiddy titty booty chud phonk nword ' +
-    'fslur cock taper larp cum gpt pdf',
+    'fslur cock taper larp cum gpt pdf vpn gang ninja',
 }).map(([label, list]) => [label, list.split(' ')]);
 
 // Every 5-letter roman numeral (1-3999), mapped to its number
