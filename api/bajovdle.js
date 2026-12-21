@@ -21,18 +21,20 @@ const UNIQUE_EP = { 3: 40, 2: 400, 1: 5000 };
 const ROW_EP = { 2: ['Double', 20], 3: ['Triple', 250], 4: ['Quad', 2500], 5: ['PENTA', 25000] };
 const STRAIGHT_EP = { 3: 150, 4: 2500, 5: 30000 };
 const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
-const TITLE_EP = { dr: 400, mr: 400, ms: 400, dj: 400, mrs: 1200 }; // roll must START with these
+const PREFIX_EP = 400; // roll must START with one of these
+const PREFIXES = ['dr', 'mr', 'mc', 'ms', 'dj'];
+const ROMAN_EP = 15000; // the whole roll is a valid roman numeral (e.g. XVIII = 18)
 const PARITY_EP = 75; // only even-numbered (B D F H J...) or only odd-numbered (A C E G I...) letters
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
   [50000, 'LEGENDARY'], // BAJOV + the special rolls, about 1 in 90,000
-  [2213, 'MYTHIC'],     // 0.09%
-  [641, 'ANOMALY'],     // 0.66%
-  [287, 'EPIC'],        // 2.7%
-  [170, 'RARE'],        // 5.4%
-  [96, 'UNCOMMON'],     // 25.3%
-  [39, 'COMMON'],       // 65%
+  [2214, 'MYTHIC'],     // 0.09%
+  [640, 'ANOMALY'],     // 0.66%
+  [294, 'EPIC'],        // 2.7%
+  [171, 'RARE'],        // 5.4%
+  [96, 'UNCOMMON'],     // 25.8%
+  [39, 'COMMON'],       // 64.4%
   [22, 'TRASH'],        // 0.89%
   [0, 'HORSES HIT'],    // 0.008%
 ];
@@ -86,6 +88,18 @@ const THEMES = Object.entries({
     'sahur fuck frick boob penis dick butt bum tiddy titty booty chud phonk nword ' +
     'fslur cock taper larp cum gpt pdf',
 }).map(([label, list]) => [label, list.split(' ')]);
+
+// Every 5-letter roman numeral (1-3999), mapped to its number
+const ROMAN = new Map();
+for (let n = 1; n <= 3999; n++) {
+  let r = '';
+  let rest = n;
+  for (const [v, sym] of [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'],
+    [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]) {
+    while (rest >= v) { r += sym; rest -= v; }
+  }
+  if (r.length === 5) ROMAN.set(r, n);
+}
 
 // Most used to least used: E is worth 1 EP, Z is worth 26.
 const BY_USE = 'etaoinshrdlcumwfgypbvkjxqz';
@@ -167,9 +181,11 @@ function score(s) {
     }
   }
 
-  // Titles at the start: DR, MR, MS, DJ (and MRS, which replaces MR)
-  const title = s.startsWith('mrs') ? 'mrs' : s.slice(0, 2);
-  if (TITLE_EP[title]) add(`Title ${up(title)}`, TITLE_EP[title]);
+  // Starts with DR, MR, MC, MS or DJ
+  for (const p of PREFIXES) if (s.startsWith(p)) add(`Prefix ${up(p)}`, PREFIX_EP);
+
+  // Roman numerals
+  if (ROMAN.has(s)) add(`Roman ${up(s)} = ${ROMAN.get(s)}`, ROMAN_EP);
 
   // Cool combos
   if (s === [...s].reverse().join('')) add('Symmetrical', 800);
