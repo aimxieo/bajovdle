@@ -24,19 +24,21 @@ const KEYBOARD_EP = { 3: 80, 4: 1200, 5: 12000 };
 const PREFIX_EP = 400; // roll must START with one of these
 const PREFIXES = ['dr', 'mr', 'mc', 'ms', 'dj'];
 const ROMAN_EP = 15000; // the whole roll is a valid roman numeral (e.g. XVIII = 18)
+const MULTI_WORD_EP = { 2: 40, 3: 150, 4: 600, 5: 3000 }; // by how many different real words are inside (5 = max)
+const ORDER_EP = { 3: 20, 4: 200, 5: 1500 }; // letters in alphabetical or reverse alphabetical order (ABC, ABCD, ABCDE)
 const PARITY_EP = 75; // only even-numbered (B D F H J...) or only odd-numbered (A C E G I...) letters
 
 // Highest threshold first: [minimum EP, name]. Comments are the real odds per roll.
 const RARITIES = [
   [50000, 'LEGENDARY'], // BAJOV + the special rolls, about 1 in 90,000
-  [2214, 'MYTHIC'],     // 0.09%
-  [640, 'ANOMALY'],     // 0.66%
-  [294, 'EPIC'],        // 2.7%
-  [171, 'RARE'],        // 5.4%
-  [96, 'UNCOMMON'],     // 25.8%
-  [39, 'COMMON'],       // 64.4%
-  [22, 'TRASH'],        // 0.89%
-  [0, 'HORSES HIT'],    // 0.008%
+  [2361, 'MYTHIC'],     // 0.09%
+  [1577, 'ANOMALY'],    // 0.66%
+  [445, 'EPIC'],        // 2.7%
+  [288, 'RARE'],        // 5.4%
+  [125, 'UNCOMMON'],    // 25.6%
+  [47, 'COMMON'],       // 64.5%
+  [26, 'TRASH'],        // 0.9%
+  [0, 'HORSES HIT'],    // 0.01%
 ];
 
 // Special rolls worth SPECIAL_EP each (less than BAJOV)
@@ -165,6 +167,7 @@ function score(s) {
     }
   }
   for (const w of found) add(`Word ${up(w)}`, WORD_EP[w.length]);
+  if (found.size >= 2) add(`${found.size} Words`, MULTI_WORD_EP[Math.min(found.size, 5)]);
 
   // Names hidden inside
   for (let len = 3; len <= 5; len++) {
@@ -195,7 +198,16 @@ function score(s) {
   if (STRAIGHT_EP[straight]) add(`${straight}-Straight`, STRAIGHT_EP[straight]);
   const keys = longestPath(s, ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']);
   if (KEYBOARD_EP[keys]) add(`Keyboard Slide x${keys}`, KEYBOARD_EP[keys]);
-  if (s === [...s].sort().join('')) add('Alphabetical', 100);
+  // Longest stretch of letters in strict alphabetical (ABC) or reverse alphabetical (CBA) order
+  let asc = 1, desc = 1, bestUp = 1, bestDown = 1;
+  for (let i = 1; i < 5; i++) {
+    asc = s[i] > s[i - 1] ? asc + 1 : 1;
+    desc = s[i] < s[i - 1] ? desc + 1 : 1;
+    bestUp = Math.max(bestUp, asc);
+    bestDown = Math.max(bestDown, desc);
+  }
+  if (ORDER_EP[bestUp]) add(`Alphabetical x${bestUp}`, ORDER_EP[bestUp]);
+  if (ORDER_EP[bestDown]) add(`Reverse Alphabetical x${bestDown}`, ORDER_EP[bestDown]);
   if (/^[aeiou]{5}$/.test(s)) add('Only Vowels', 1500);
   if (/^[^aeiou]{5}$/.test(s)) add('Only Consonants', 10); // Y counts as a consonant
   if (unique === 2 && s[0] === s[2] && s[2] === s[4] && s[1] === s[3]) add('Zigzag', 2000);
